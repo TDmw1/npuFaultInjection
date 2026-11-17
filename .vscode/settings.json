@@ -1,0 +1,7 @@
+{
+  "python.defaultInterpreterPath": "/home/nsrlab/mlir-aie/ironenv/bin/python",
+  "python.analysis.extraPaths": [
+    "/home/nsrlab/mlir-aie/ironenv/lib/python3.12/site-packages/mlir_aie/python"
+  ],
+  "files.exclude": { "**/build": true, "**/__pycache__": true }
+}
