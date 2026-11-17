@@ -1,0 +1,161 @@
+module {
+  aie.device(npu1_2col) {
+    %logical_core = aie.logical_tile<CoreTile>(1, 3)
+    %buff = aie.buffer(%logical_core) {sym_name = "buff"} : memref<48xi32> 
+    %core_1_3 = aie.core(%logical_core) {
+      %c0 = arith.constant 0 : index
+      %c1 = arith.constant 1 : index
+      %c1_0 = arith.constant 1 : index
+      scf.for %arg0 = %c0 to %c1 step %c1_0 {
+        %c0_1 = arith.constant 0 : index
+        %c0_i32 = arith.constant 0 : i32
+        memref.store %c0_i32, %buff[%c0_1] : memref<48xi32>
+        %c1_2 = arith.constant 1 : index
+        %c0_i32_3 = arith.constant 0 : i32
+        memref.store %c0_i32_3, %buff[%c1_2] : memref<48xi32>
+        %c2 = arith.constant 2 : index
+        %c0_i32_4 = arith.constant 0 : i32
+        memref.store %c0_i32_4, %buff[%c2] : memref<48xi32>
+        %c3 = arith.constant 3 : index
+        %c0_i32_5 = arith.constant 0 : i32
+        memref.store %c0_i32_5, %buff[%c3] : memref<48xi32>
+        %c4 = arith.constant 4 : index
+        %c0_i32_6 = arith.constant 0 : i32
+        memref.store %c0_i32_6, %buff[%c4] : memref<48xi32>
+        %c5 = arith.constant 5 : index
+        %c0_i32_7 = arith.constant 0 : i32
+        memref.store %c0_i32_7, %buff[%c5] : memref<48xi32>
+        %c6 = arith.constant 6 : index
+        %c0_i32_8 = arith.constant 0 : i32
+        memref.store %c0_i32_8, %buff[%c6] : memref<48xi32>
+        %c7 = arith.constant 7 : index
+        %c0_i32_9 = arith.constant 0 : i32
+        memref.store %c0_i32_9, %buff[%c7] : memref<48xi32>
+        %c8 = arith.constant 8 : index
+        %c0_i32_10 = arith.constant 0 : i32
+        memref.store %c0_i32_10, %buff[%c8] : memref<48xi32>
+        %c9 = arith.constant 9 : index
+        %c0_i32_11 = arith.constant 0 : i32
+        memref.store %c0_i32_11, %buff[%c9] : memref<48xi32>
+        %c10 = arith.constant 10 : index
+        %c0_i32_12 = arith.constant 0 : i32
+        memref.store %c0_i32_12, %buff[%c10] : memref<48xi32>
+        %c11 = arith.constant 11 : index
+        %c0_i32_13 = arith.constant 0 : i32
+        memref.store %c0_i32_13, %buff[%c11] : memref<48xi32>
+        %c12 = arith.constant 12 : index
+        %c0_i32_14 = arith.constant 0 : i32
+        memref.store %c0_i32_14, %buff[%c12] : memref<48xi32>
+        %c13 = arith.constant 13 : index
+        %c0_i32_15 = arith.constant 0 : i32
+        memref.store %c0_i32_15, %buff[%c13] : memref<48xi32>
+        %c14 = arith.constant 14 : index
+        %c0_i32_16 = arith.constant 0 : i32
+        memref.store %c0_i32_16, %buff[%c14] : memref<48xi32>
+        %c15 = arith.constant 15 : index
+        %c0_i32_17 = arith.constant 0 : i32
+        memref.store %c0_i32_17, %buff[%c15] : memref<48xi32>
+        %c16 = arith.constant 16 : index
+        %c0_i32_18 = arith.constant 0 : i32
+        memref.store %c0_i32_18, %buff[%c16] : memref<48xi32>
+        %c17 = arith.constant 17 : index
+        %c0_i32_19 = arith.constant 0 : i32
+        memref.store %c0_i32_19, %buff[%c17] : memref<48xi32>
+        %c18 = arith.constant 18 : index
+        %c0_i32_20 = arith.constant 0 : i32
+        memref.store %c0_i32_20, %buff[%c18] : memref<48xi32>
+        %c19 = arith.constant 19 : index
+        %c0_i32_21 = arith.constant 0 : i32
+        memref.store %c0_i32_21, %buff[%c19] : memref<48xi32>
+        %c20 = arith.constant 20 : index
+        %c0_i32_22 = arith.constant 0 : i32
+        memref.store %c0_i32_22, %buff[%c20] : memref<48xi32>
+        %c21 = arith.constant 21 : index
+        %c0_i32_23 = arith.constant 0 : i32
+        memref.store %c0_i32_23, %buff[%c21] : memref<48xi32>
+        %c22 = arith.constant 22 : index
+        %c0_i32_24 = arith.constant 0 : i32
+        memref.store %c0_i32_24, %buff[%c22] : memref<48xi32>
+        %c23 = arith.constant 23 : index
+        %c0_i32_25 = arith.constant 0 : i32
+        memref.store %c0_i32_25, %buff[%c23] : memref<48xi32>
+        %c24 = arith.constant 24 : index
+        %c0_i32_26 = arith.constant 0 : i32
+        memref.store %c0_i32_26, %buff[%c24] : memref<48xi32>
+        %c25 = arith.constant 25 : index
+        %c0_i32_27 = arith.constant 0 : i32
+        memref.store %c0_i32_27, %buff[%c25] : memref<48xi32>
+        %c26 = arith.constant 26 : index
+        %c0_i32_28 = arith.constant 0 : i32
+        memref.store %c0_i32_28, %buff[%c26] : memref<48xi32>
+        %c27 = arith.constant 27 : index
+        %c0_i32_29 = arith.constant 0 : i32
+        memref.store %c0_i32_29, %buff[%c27] : memref<48xi32>
+        %c28 = arith.constant 28 : index
+        %c0_i32_30 = arith.constant 0 : i32
+        memref.store %c0_i32_30, %buff[%c28] : memref<48xi32>
+        %c29 = arith.constant 29 : index
+        %c0_i32_31 = arith.constant 0 : i32
+        memref.store %c0_i32_31, %buff[%c29] : memref<48xi32>
+        %c30 = arith.constant 30 : index
+        %c0_i32_32 = arith.constant 0 : i32
+        memref.store %c0_i32_32, %buff[%c30] : memref<48xi32>
+        %c31 = arith.constant 31 : index
+        %c0_i32_33 = arith.constant 0 : i32
+        memref.store %c0_i32_33, %buff[%c31] : memref<48xi32>
+        %c32 = arith.constant 32 : index
+        %c0_i32_34 = arith.constant 0 : i32
+        memref.store %c0_i32_34, %buff[%c32] : memref<48xi32>
+        %c33 = arith.constant 33 : index
+        %c0_i32_35 = arith.constant 0 : i32
+        memref.store %c0_i32_35, %buff[%c33] : memref<48xi32>
+        %c34 = arith.constant 34 : index
+        %c0_i32_36 = arith.constant 0 : i32
+        memref.store %c0_i32_36, %buff[%c34] : memref<48xi32>
+        %c35 = arith.constant 35 : index
+        %c0_i32_37 = arith.constant 0 : i32
+        memref.store %c0_i32_37, %buff[%c35] : memref<48xi32>
+        %c36 = arith.constant 36 : index
+        %c0_i32_38 = arith.constant 0 : i32
+        memref.store %c0_i32_38, %buff[%c36] : memref<48xi32>
+        %c37 = arith.constant 37 : index
+        %c0_i32_39 = arith.constant 0 : i32
+        memref.store %c0_i32_39, %buff[%c37] : memref<48xi32>
+        %c38 = arith.constant 38 : index
+        %c0_i32_40 = arith.constant 0 : i32
+        memref.store %c0_i32_40, %buff[%c38] : memref<48xi32>
+        %c39 = arith.constant 39 : index
+        %c0_i32_41 = arith.constant 0 : i32
+        memref.store %c0_i32_41, %buff[%c39] : memref<48xi32>
+        %c40 = arith.constant 40 : index
+        %c0_i32_42 = arith.constant 0 : i32
+        memref.store %c0_i32_42, %buff[%c40] : memref<48xi32>
+        %c41 = arith.constant 41 : index
+        %c0_i32_43 = arith.constant 0 : i32
+        memref.store %c0_i32_43, %buff[%c41] : memref<48xi32>
+        %c42 = arith.constant 42 : index
+        %c0_i32_44 = arith.constant 0 : i32
+        memref.store %c0_i32_44, %buff[%c42] : memref<48xi32>
+        %c43 = arith.constant 43 : index
+        %c0_i32_45 = arith.constant 0 : i32
+        memref.store %c0_i32_45, %buff[%c43] : memref<48xi32>
+        %c44 = arith.constant 44 : index
+        %c0_i32_46 = arith.constant 0 : i32
+        memref.store %c0_i32_46, %buff[%c44] : memref<48xi32>
+        %c45 = arith.constant 45 : index
+        %c0_i32_47 = arith.constant 0 : i32
+        memref.store %c0_i32_47, %buff[%c45] : memref<48xi32>
+        %c46 = arith.constant 46 : index
+        %c0_i32_48 = arith.constant 0 : i32
+        memref.store %c0_i32_48, %buff[%c46] : memref<48xi32>
+        %c47 = arith.constant 47 : index
+        %c0_i32_49 = arith.constant 0 : i32
+        memref.store %c0_i32_49, %buff[%c47] : memref<48xi32>
+      }
+      aie.end
+    }
+    aie.runtime_sequence(%arg0: memref<48xi32>) {
+    }
+  }
+}
+
