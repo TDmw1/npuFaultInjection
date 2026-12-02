@@ -1,0 +1,232 @@
+
+/home/nsrlab/.npu/cache/75e562c2a0a2ccba182c560a/elfs_main_core_0_2/elfs_main_core_0_2.elf:	file format elf32-aie
+
+Disassembly of section .text:
+
+00000000 <__start>:
+       0: 15 01 00 88 01 00    	jl	#0x310
+			00000000:  R_AIE_1	_main_init
+       6: 55 00 e0 0c 07 00    	movxm	sp, #0x70000
+			00000006:  R_AIE_42	_sp_start_value_DM_stack
+       c: 01 00        	nop	
+       e: 01 00        	nop	
+      10: 01 00        	nop	
+      12: 01 00        	nop	
+      14: 37 88 03 00 00 00 00 00 00 00 00 00  	nops	;		nopb	;		nopx	;		nopm	
+
+00000020 <main>:
+      20: 13 00 00 40 03 00 00 00      	nopa	;		paddb	[sp], #0x40;		nopx	
+      28: 19 62 fa 0f  	st	r17, [sp, #-48]
+      2c: 19 e4 fa 0f  	st	r18, [sp, #-44]
+      30: 19 6a fc 0f  	st	r21, [sp, #-32]
+      34: 19 6e fd 0f  	st	r23, [sp, #-24]
+      38: 19 e8 fb 0f  	st	r20, [sp, #-36]
+      3c: 99 f6 fd 0f  	st	p6, [sp, #-20]
+      40: 99 7e fe 0f  	st	p7, [sp, #-16]
+      44: 19 ec fc 0f  	st	r22, [sp, #-28]
+      48: 19 e0 f9 0f  	st	r16, [sp, #-52]
+      4c: 99 42 f9 0f  	st	lr, [sp, #-56]
+      50: 3b 11 00 00 d4 01 00 c0 6c ff	st	r19, [sp, #-40];		movxm	r0, #0x75000
+			00000050:  R_AIE_44	infactor_cons_buff_1
+      5a: 77 10 00 9a c4 01 00 40 f8 4f e4 ff  	mova	r17, #-0x1;		st	r0, [sp, #-64];		movxm	p1, #0x71400
+			0000005a:  R_AIE_46	infactor_cons_buff_0
+      66: 77 10 00 1a c3 01 80 ce f8 8f 24 00  	mova	r18, #0x1;		st	p1, [sp, #-60];		movxm	p6, #0x70400
+			00000066:  R_AIE_46	in_cons_buff_0
+      72: bb 10 00 98 e3 01 00 48 05 00	mova	r21, #0x0;		movxm	p7, #0x78000
+			00000072:  R_AIE_44	out_buff_0
+      7c: bb 10 00 c0 d2 01 00 c8 05 00	mova	r23, #0x0;		movxm	r22, #0x74000
+			0000007c:  R_AIE_44	in_cons_buff_1
+      86: bb 10 00 02 02 00 00 08 05 00	mova	r20, #0x0;		movxm	r16, #0x400
+
+00000090 <.LBB0_1>:
+      90: c0 03 00 88 03 00 90 18 33 00 00 00 00 00 00 00      	nopb	;		nopa	;		nops	;		acq	#0x33, r17;		nopm	;		nopv	
+      a0: 01 00        	nop	
+      a2: 01 00        	nop	
+      a4: 01 00        	nop	
+      a6: 19 12 23 16  	acq	#0x31, r17
+      aa: 01 00        	nop	
+      ac: 01 00        	nop	
+      ae: 01 00        	nop	
+      b0: 59 40 f8 07  	lda	r0, [sp, #-64]
+      b4: 59 c2 f8 07  	lda	r1, [sp, #-60]
+      b8: 01 00        	nop	
+      ba: 01 00        	nop	
+      bc: 59 76 3c 18  	mov	p0, p6
+      c0: 15 01 00 18 01 00    	jl	#0x230
+			000000c0:  R_AIE_1	vector_scalar_mul_vector
+      c6: 19 12 83 16  	acq	#0x34, r17
+      ca: 99 27 77 15  	eq	r27, r21, r18
+      ce: 43 28 3b 9f f0 30 01 00      	sel.nez	r19, r0, r1, r27;		mov	p1, p7
+      d6: 55 00 08 00 00 00    	movxm	r0, #0x400
+      dc: 59 96 39 1a  	mov	p2, r19
+      e0: b7 88 03 00 10 09 30 00 00 00 00 00  	nopa	;		nopb	;		rel	#0x30, r18;		nopm	
+      ec: 01 00        	nop	
+      ee: 01 00        	nop	
+      f0: 01 00        	nop	
+      f2: 19 22 a1 16  	rel	#0x35, r18
+      f6: 01 00        	nop	
+      f8: 01 00        	nop	
+      fa: 01 00        	nop	
+      fc: 19 12 23 16  	acq	#0x31, r17
+     100: 01 00        	nop	
+     102: 01 00        	nop	
+     104: 15 01 00 18 01 00    	jl	#0x230
+			00000104:  R_AIE_1	vector_scalar_mul_vector
+     10a: 19 12 83 16  	acq	#0x34, r17
+     10e: 59 16 3b 18  	mov	p0, r22
+     112: 55 00 60 c2 07 00    	movxm	p1, #0x7c000
+			00000112:  R_AIE_42	out_buff_1
+     118: 59 96 39 1a  	mov	p2, r19
+     11c: 59 16 08 18  	mov	r0, r16
+     120: 7f 00 00 00 71 00 00 22 01 06 00 00 00 00    	nopa	;		nopb	;		rel	#0x30, r18;		nopm	;		nops	
+     12e: 01 00        	nop	
+     130: 01 00        	nop	
+     132: 01 00        	nop	
+     134: 19 22 a1 16  	rel	#0x35, r18
+     138: 01 00        	nop	
+     13a: 01 00        	nop	
+     13c: 01 00        	nop	
+     13e: 19 12 23 16  	acq	#0x31, r17
+     142: 01 00        	nop	
+     144: 01 00        	nop	
+     146: 15 01 00 18 01 00    	jl	#0x230
+			00000146:  R_AIE_1	vector_scalar_mul_vector
+     14c: 19 12 83 16  	acq	#0x34, r17
+     150: 59 76 3c 18  	mov	p0, p6
+     154: 59 76 3e 19  	mov	p1, p7
+     158: 59 96 39 1a  	mov	p2, r19
+     15c: 59 16 08 18  	mov	r0, r16
+     160: b7 88 03 00 10 09 30 00 00 00 00 00  	nopa	;		nopb	;		rel	#0x30, r18;		nopm	
+     16c: 01 00        	nop	
+     16e: 01 00        	nop	
+     170: 01 00        	nop	
+     172: 19 22 a1 16  	rel	#0x35, r18
+     176: 01 00        	nop	
+     178: 01 00        	nop	
+     17a: 01 00        	nop	
+     17c: 19 12 23 16  	acq	#0x31, r17
+     180: 01 00        	nop	
+     182: 01 00        	nop	
+     184: 15 01 00 18 01 00    	jl	#0x230
+			00000184:  R_AIE_1	vector_scalar_mul_vector
+     18a: 19 12 83 16  	acq	#0x34, r17
+     18e: 59 16 3b 18  	mov	p0, r22
+     192: 55 00 60 c2 07 00    	movxm	p1, #0x7c000
+			00000192:  R_AIE_42	out_buff_1
+     198: 59 96 39 1a  	mov	p2, r19
+     19c: 59 16 08 18  	mov	r0, r16
+     1a0: c0 03 00 88 03 00 10 09 30 00 00 00 00 00 00 00      	nopb	;		nopa	;		nops	;		rel	#0x30, r18;		nopm	;		nopv	
+     1b0: 19 00 00 10  	nopx	
+     1b4: 01 00        	nop	
+     1b6: 01 00        	nop	
+     1b8: 19 22 a1 16  	rel	#0x35, r18
+     1bc: 19 07 ee 15  	add	r23, r23, #0x1
+     1c0: 55 fe 1f f1 ff 7f    	movxm	r2, #0x7fffffff
+     1c6: 99 2c c3 15  	ltu	r1, r23, r18
+     1ca: 99 10 28 15  	add	r20, r20, r1
+     1ce: 99 16 c3 15  	xor	r1, r23, r17
+     1d2: 99 26 04 15  	xor	r2, r20, r2
+     1d6: 99 25 42 10  	or	r1, r1, r2
+     1da: 95 01 40 48 00 08    	jnz	r1, #0x90
+			000001da:  R_AIE_1	.LBB0_1
+     1e0: 01 00        	nop	
+     1e2: 19 22 41 16  	rel	#0x32, r18
+     1e6: 19 07 40 15  	add	r0, r21, #0x1
+     1ea: 9d 0a b6 8c 00 00    	mova	r2, #0x0;		lt	r27, r18, r0
+     1f0: 19 0e aa 10  	sel.nez	r21, r2, r0, r27
+     1f4: d9 7e fe 07  	lda	p7, [sp, #-16]
+     1f8: d9 f6 fd 07  	lda	p6, [sp, #-20]
+     1fc: 59 6e fd 07  	lda	r23, [sp, #-24]
+     200: 59 ec fc 07  	lda	r22, [sp, #-28]
+     204: d9 42 f9 07  	lda	lr, [sp, #-56]
+     208: 59 6a fc 07  	lda	r21, [sp, #-32]
+     20c: 59 e8 fb 07  	lda	r20, [sp, #-36]
+     210: 59 66 fb 07  	lda	r19, [sp, #-40]
+     214: 59 e4 fa 07  	lda	r18, [sp, #-44]
+     218: 59 62 fa 07  	lda	r17, [sp, #-48]
+     21c: 59 e0 f9 07  	lda	r16, [sp, #-52]
+     220: 19 18 00 10  	ret lr	
+     224: 01 00        	nop	
+     226: 01 00        	nop	
+     228: 01 00        	nop	
+     22a: 01 00        	nop	
+     22c: 19 c0 ff 3f  	paddb	[sp], #-0x40
+
+00000230 <vector_scalar_mul_vector>:
+     230: c0 03 00 10 2d 23 00 00 00 00 00 00 00 00 00 00      	nopb	;		nopa	;		nops	;		movxm	r1, #0x65a;		nopv	
+     240: bb 10 50 39 00 00 00 00 00 00	nopa	;		movxm	ls, #0x2a0
+			00000240:  R_AIE_44	.LBB1_1
+     24a: 1d 10 00 88 50 40    	lda	r2, [p2, #0];		event	#0x0
+     250: bb 10 78 39 02 00 00 48 81 ff	mova	r5, #-0x4;		movxm	le, #0x2f0
+			00000250:  R_AIE_44	.L_LEnd1
+     25a: 99 5d 0e 10  	lshl	r7, r0, r5
+     25e: bb 10 2d a2 00 00 00 88 01 00	mova	r6, #0x0;		movxm	r5, #0x45a
+     268: 59 16 b3 18  	mov	s0, r6
+     26c: b9 07 43 18  	vbcst.32	x0, r6
+     270: c0 03 00 38 c3 b9 02 00 00 00 00 00 00 00 00 00      	nopb	;		nopa	;		nops	;		nopx	;		add.nc	lc, r7, #0x0;		nopv	
+     280: c0 03 00 d8 83 20 01 00 00 00 00 88 40 00 00 00      	nopb	;		mova	r2, #0x2;		nops	;		nopx	;		vbcst.32	x4, r2;		nopv	
+     290: 6d 20 01 c9 60 00    	mova	r3, #0x3;		vshuffle	x2, x4, x0, r2
+     296: bb 38 d0 00 49 43 1a 08 40 2b	mova	r0, #0x15a;		movx	r4, #0x35a;		vshuffle	x4, x4, x0, r3
+
+000002a0 <.LBB1_1>:
+     2a0: 7f 00 00 00 00 00 00 00 00 a8 2d 00 00 00    	nopa	;		vldb	wh6, [p0, #0x20];		nopxm	;		nops	
+     2ae: d9 99 05 00  	vlda	wl6, [p0], #0x40
+     2b2: 01 00        	nop	
+     2b4: 01 00        	nop	
+     2b6: 01 00        	nop	
+     2b8: 01 00        	nop	
+     2ba: 01 00        	nop	
+     2bc: 01 00        	nop	
+     2be: 79 b0 01 1c  	vshuffle	x8, x6, x0, r3
+     2c2: 01 00        	nop	
+     2c4: 09 00 a1 27  	vmul	cm0, x8, x4, r4
+     2c8: 01 00        	nop	
+     2ca: 23 84 20 08 66 30 01 05      	vshuffle	x10, x6, x0, r2;		vmac	cm1, cm0, x8, x2, r1
+     2d2: 01 00        	nop	
+     2d4: 09 08 a9 00  	vmac	cm2, cm1, x10, x4, r0
+     2d8: 01 00        	nop	
+     2da: 09 8c 28 29  	vmac	cm3, cm2, x10, x2, r5
+     2de: 01 00        	nop	
+     2e0: 01 00        	nop	
+     2e2: 01 00        	nop	
+     2e4: 01 00        	nop	
+     2e6: 99 cf 2c 09  	vst.srs.s32.s64	bmh3, s0, [p1, #0x20]
+     2ea: 99 cd 24 09  	vst.srs.s32.s64	bml3, s0, [p1], #0x40
+     2ee: 01 00        	nop	
+
+000002f0 <.L_LEnd1>:
+     2f0: c0 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00      	nopb	;		nopa	;		nops	;		nopxm	;		nopv	
+     300: 19 18 00 10  	ret lr	
+     304: 01 00        	nop	
+     306: 01 00        	nop	
+     308: 01 00        	nop	
+     30a: 01 00        	nop	
+     30c: 19 10 00 12  	event	#0x1
+
+00000310 <_main_init>:
+     310: 15 01 00 10 00 00    	jl	#0x20
+			00000310:  R_AIE_1	main
+     316: 19 20 03 38  	paddb	[sp], #0x20
+     31a: 99 fe fc 0f  	st	p7, [sp, #-28]
+     31e: 99 42 fc 0f  	st	lr, [sp, #-32]
+     322: 59 f6 3c 1f  	mov	p7, sp
+     326: bb 48 03 18 08 10 00 70 c6 ff	padda	[p7], #-32;		movx	r1, #0x0;		mov	p0, #0x0
+     330: 19 08 00 10  	done	
+     334: 01 00        	nop	
+     336: 01 00        	nop	
+     338: 01 00        	nop	
+     33a: 01 00        	nop	
+     33c: 01 00        	nop	
+     33e: d9 42 fc 07  	lda	lr, [sp, #-32]
+     342: 01 00        	nop	
+     344: 01 00        	nop	
+     346: 01 00        	nop	
+     348: 01 00        	nop	
+     34a: 01 00        	nop	
+     34c: d9 fe fc 07  	lda	p7, [sp, #-28]
+     350: 19 18 00 10  	ret lr	
+     354: 01 00        	nop	
+     356: 01 00        	nop	
+     358: 01 00        	nop	
+     35a: 01 00        	nop	
+     35c: 19 e0 ff 3f  	paddb	[sp], #-0x20
