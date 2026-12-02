@@ -1,4 +1,8 @@
-"""Bit-identical check: AMD's matmul design vs mine, same inputs."""
+"""Bit-identical check: AMD's matmul design vs mine, same inputs.
+
+Mine runs with an all-zero fault record (enable = 0), so it must reproduce
+AMD's output bit for bit.
+"""
 import hashlib
 import shutil
 from pathlib import Path
@@ -20,12 +24,15 @@ def clear_cache():
         shutil.rmtree(p, ignore_errors=True)
 
 
-def run(design, A_np, B_np):
+def run(design, A_np, B_np, with_fault=False):
     clear_cache()  # kernel sources aren't in the cache key: force a real build
     A_t = iron.tensor(A_np.reshape(-1), dtype=bfloat16, device="npu")
     B_t = iron.tensor(B_np.reshape(-1), dtype=bfloat16, device="npu")
     C_t = iron.zeros(M * N, dtype=np.float32, device="npu")
-    design(A_t, B_t, C_t, **KW)
+    args = (A_t, B_t, C_t)
+    if with_fault:  # zeroed record: enable = 0
+        args += (iron.zeros(my_mm.FAULT_WORDS, dtype=np.int32, device="npu"),)
+    design(*args, **KW)
     keys = sorted(p.name for p in CACHE.iterdir())
     return C_t.numpy().reshape(M, N).copy(), keys
 
@@ -35,7 +42,7 @@ A_np = (rng.random((M, K)) * 4.0).astype(bfloat16)
 B_np = (rng.random((K, N)) * 4.0).astype(bfloat16)
 
 c_amd, keys_amd = run(amd_mm.single_core, A_np, B_np)
-c_my, keys_my = run(my_mm.single_core, A_np, B_np)
+c_my, keys_my = run(my_mm.single_core, A_np, B_np, with_fault=True)
 
 print("cache key AMD :", keys_amd)
 print("cache key mine:", keys_my)

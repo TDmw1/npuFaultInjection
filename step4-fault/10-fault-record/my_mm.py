@@ -2,21 +2,15 @@
 # Copyright (C) 2025-2026 Advanced Micro Devices, Inc.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
-"""Single-core matrix multiply — IRON API design with ``@iron.jit`` compilation.
-
-A single AIE compute core computes ``C = A @ B``, optionally with B laid out
-column-major.  The host streams (m, k) x (k, n) tile pairs through an
-ObjectFifo pipeline; the core multiply-accumulates into an (m, n) output tile.
-
-The script has two modes (matching whole_array.py):
-
-* ``--xclbin-path=... --insts-path=...`` — compile-only, used by the Makefile
-  so ``test.cpp`` + ``sweep.sh`` drive the design.
-* default — JIT-compile + run on the attached NPU + verify against numpy.
-"""
+# Modified from AMD's single_core.py:
+#   - compiles my_mm.cc via ExternalFunction instead of kernels.mm
+#   - adds a fault record (FAULT_WORDS int32s) passed in as runtime data
+"""Single-core matrix multiply with a runtime fault record."""
 
 import argparse
+from pathlib import Path
 
+import aie
 import aie.iron as iron
 import numpy as np
 from aie.helpers.taplib import TensorTiler2D
@@ -29,29 +23,32 @@ from aie.iron import (
     Runtime,
     TaskGroup,
     Worker,
-    kernels,
     str_to_dtype,
 )
 from aie.iron.controlflow import range_
+from aie.iron.device import Tile
+from aie.iron.kernel import ExternalFunction, Kernel
 from aie.utils.benchmark import run_iters
 from aie.utils.hostruntime.argparse import (
     add_benchmark_args,
     add_compile_args,
     add_trace_arg,
+    device_from_args,
 )
 from aie.utils.hostruntime.cli import run_design_cli
 from aie.utils.trace import TraceConfig
 from aie.utils.verify import assert_close_with_benchmark
 
-from pathlib import Path
-import aie
-from aie.iron.kernel import ExternalFunction, Kernel
-
 _HERE = Path(__file__).resolve().parent
 _KERNEL_SRC = _HERE / "my_mm.cc"
 _AIE2_INC = Path(aie.__file__).resolve().parents[2] / "include" / "aie_kernels" / "aie2"
-_MAC_DIMS = {("bf16", "f32"): (4, 8, 4), ("bf16", "bf16"): (4, 8, 4),
-             ("i16", "i16"): (4, 4, 4), ("i16", "i32"): (4, 4, 4)}
+_MAC_DIMS = {
+    ("bf16", "f32"): (4, 8, 4),
+    ("bf16", "bf16"): (4, 8, 4),
+    ("i16", "i16"): (4, 4, 4),
+    ("i16", "i32"): (4, 4, 4),
+}
+FAULT_WORDS = 6  # enable, site, call, element, bit, counter
 
 
 @iron.jit
@@ -59,6 +56,7 @@ def single_core(
     A: In,
     B: In,
     C: Out,
+    F: In,
     *,
     M: CompileTime[int],
     K: CompileTime[int],
@@ -86,22 +84,34 @@ def single_core(
         np.dtype(dtype_out).itemsize >= np.dtype(dtype_in).itemsize
     ), "output dtype must be equal or larger to input dtype"
 
-    flags = [f"-DDIM_M={m}", f"-DDIM_K={k}", f"-DDIM_N={n}",
-             f"-D{dtype_in_str}_{dtype_out_str}_ONLY"]
+    # --- kernel: my_mm.cc, built the same way kernels.mm builds AMD's mm.cc ---
+    fault_ty = np.ndarray[(FAULT_WORDS,), np.dtype[np.int32]]
+    flags = [
+        f"-DDIM_M={m}",
+        f"-DDIM_K={k}",
+        f"-DDIM_N={n}",
+        f"-D{dtype_in_str}_{dtype_out_str}_ONLY",
+    ]
     if b_col_maj:
         flags.append("-DB_COL_MAJ")
     matmul_kernel = ExternalFunction(
-        f"matmul_{dtype_in_str}_{dtype_out_str}",
+        f"matmul_{dtype_in_str}_{dtype_out_str}_fi",
         object_file_name=f"my_mm_{dtype_in_str}_{dtype_out_str}.o",
         source_file=str(_KERNEL_SRC),
-        arg_types=[np.ndarray[(m * k,), np.dtype[dtype_in]],
-                   np.ndarray[(k * n,), np.dtype[dtype_in]],
-                   np.ndarray[(m * n,), np.dtype[dtype_out]]],
+        arg_types=[
+            np.ndarray[(m * k,), np.dtype[dtype_in]],
+            np.ndarray[(k * n,), np.dtype[dtype_in]],
+            np.ndarray[(m * n,), np.dtype[dtype_out]],
+            fault_ty,
+        ],
         include_dirs=[str(_HERE), str(_AIE2_INC)],
         compile_flags=flags,
     )
-    zero_kernel = Kernel(f"zero_{dtype_out_str}", matmul_kernel.object_file_name,
-                         [np.ndarray[(m * n,), np.dtype[dtype_out]]])
+    zero_kernel = Kernel(
+        f"zero_{dtype_out_str}",
+        matmul_kernel.object_file_name,
+        [np.ndarray[(m * n,), np.dtype[dtype_out]]],
+    )
     r, s, t = _MAC_DIMS[(dtype_in_str, dtype_out_str)]
     assert m % r == 0
     assert k % s == 0
@@ -134,23 +144,54 @@ def single_core(
     c_dims = [(m // r, r * n), (r, t), (n // t, r * t), (t, 1)]
     outC = memC.cons().forward(name="outC", dims_to_stream=c_dims)
 
-    def core_fn(of_a, of_b, of_c, zero, matmul):
+    # --- fault record: host -> helper core (DMA) -> matmul core (shared memory) ---
+    # The matmul core's 2 DMA input channels are used by A and B, so the record
+    # can't arrive by DMA there. A helper Worker on the neighboring tile receives
+    # it and copies it into a fifo the matmul core reads through shared memory.
+    of_fault = ObjectFifo(fault_ty, name="fault")      # shim -> helper (DMA)
+    of_fault_mm = ObjectFifo(fault_ty, name="fault_mm")  # helper -> matmul (shared mem)
+
+    def helper_fn(of_in, of_out):
+        rec_in = of_in.acquire(1)
+        rec_out = of_out.acquire(1)
+        for i in range_(FAULT_WORDS):
+            rec_out[i] = rec_in[i]
+        of_in.release(1)
+        of_out.release(1)
+
+    helper = Worker(
+        helper_fn,
+        [of_fault.cons(), of_fault_mm.prod()],
+        tile=Tile(0, 3),
+    )
+
+    def core_fn(of_a, of_b, of_c, of_f, zero, matmul):
+        fr = of_f.acquire(1)
         for _ in range_(tiles) if tiles > 1 else range(1):
             elem_out = of_c.acquire(1)
             zero(elem_out)
             for _ in range_(K_div_k) if K_div_k > 1 else range(1):
                 elem_in_a = of_a.acquire(1)
                 elem_in_b = of_b.acquire(1)
-                matmul(elem_in_a, elem_in_b, elem_out)
+                matmul(elem_in_a, elem_in_b, elem_out, fr)
                 of_a.release(1)
                 of_b.release(1)
             of_c.release(1)
+        of_f.release(1)
 
     worker = Worker(
         core_fn,
-        [memA.cons(), memB.cons(), memC.prod(), zero_kernel, matmul_kernel],
+        [
+            memA.cons(),
+            memB.cons(),
+            memC.prod(),
+            of_fault_mm.cons(),
+            zero_kernel,
+            matmul_kernel,
+        ],
         stack_size=0xD00,
         trace=1 if trace_config else 0,
+        tile=Tile(0, 2),
     )
 
     rows_per_block = 4
@@ -175,7 +216,9 @@ def single_core(
     )
     c_index = 0
 
-    def sequence(A, B, C, inA_h, inB_h, outC_h):
+    def sequence(A, B, C, F, inA_h, inB_h, outC_h, f_h):
+        tg_fault = TaskGroup()
+        f_h.fill(F, group=tg_fault)  # fault record first: the core acquires it before any tile
         tgs = []
         nonlocal c_index
         for tile_row_block in range(iron.ceildiv(M_div_m, rows_per_block)):
@@ -198,12 +241,22 @@ def single_core(
                     del tgs[-2]
         tgs[-1].finish()
         del tgs[-1]
+        tg_fault.finish()
 
     rt = Runtime(
         sequence,
-        [A_ty, B_ty, C_ty, inA.prod(), inB.prod(), outC.cons()],
+        [
+            A_ty,
+            B_ty,
+            C_ty,
+            fault_ty,
+            inA.prod(),
+            inB.prod(),
+            outC.cons(),
+            of_fault.prod(),
+        ],
     )
-    prog = Program(iron.get_current_device(), rt, workers=[worker])
+    prog = Program(iron.get_current_device(), rt, workers=[worker, helper])
     if trace_config:
         prog.enable_trace(trace_config.trace_size, workers=[worker])
 
@@ -211,7 +264,7 @@ def single_core(
 
 
 def _make_argparser():
-    p = argparse.ArgumentParser(prog="AIE Matrix Multiplication (Single Core)")
+    p = argparse.ArgumentParser(prog="AIE Matrix Multiplication (Single Core, fault record)")
     add_compile_args(p, short_dev=None)
     p.add_argument("-M", type=int, default=512)
     p.add_argument("-K", type=int, default=512)
@@ -219,12 +272,12 @@ def _make_argparser():
     p.add_argument("-m", type=int, default=32)
     p.add_argument("-k", type=int, default=32)
     p.add_argument("-n", type=int, default=32)
-    p.add_argument("--dtype_in", type=str, choices=["bf16", "i8", "i16"], default="i16")
+    p.add_argument("--dtype_in", type=str, choices=["bf16", "i8", "i16"], default="bf16")
     p.add_argument(
         "--dtype_out",
         type=str,
         choices=["bf16", "i8", "i16", "f32", "i32"],
-        default="i32",
+        default="f32",
     )
     p.add_argument("--b-col-maj", type=int, choices=[0, 1], default=0)
     p.add_argument(
@@ -266,12 +319,14 @@ def _run_and_verify(opts):
     A_t = iron.tensor(A_np.reshape(-1), dtype=dtype_in, device="npu")
     B_t = iron.tensor(B_np.reshape(-1), dtype=dtype_in, device="npu")
     C_t = iron.zeros(opts.M * opts.N, dtype=dtype_out, device="npu")
+    F_t = iron.zeros(FAULT_WORDS, dtype=np.int32, device="npu")  # enable = 0
 
     bench = run_iters(
         single_core,
         A_t,
         B_t,
         C_t,
+        F_t,
         M=opts.M,
         K=opts.K,
         N=opts.N,
@@ -324,6 +379,7 @@ def main():
         opts,
         compile_kwargs=_compile_kwargs,
         run_and_verify=_run_and_verify,
+        device=lambda o: device_from_args(o, n_cols=2),
     )
 
 

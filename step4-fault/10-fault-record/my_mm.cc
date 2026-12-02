@@ -1000,3 +1000,13 @@ combos(matmul_vectorized_c_func) combos(zero_vectorized_c_func)
 #endif
 
 } // extern "C"
+
+
+// --- Fault-injection wrapper (step 4) ---
+// fault[0]=enable, [1]=site, [2]=call, [3]=element, [4]=bit, [5]=call counter
+extern "C" {
+void matmul_bf16_f32_fi(bfloat16 *a, bfloat16 *b, float *c, int32_t *fault) {
+  matmul_bf16_f32(a, b, c);   // AMD's kernel, unchanged
+  fault[5] += 1;              // count calls; host resets to 0 each run
+}
+} // extern "C"
