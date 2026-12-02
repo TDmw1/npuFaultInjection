@@ -46,7 +46,7 @@ from aie.utils.hostruntime.cli import run_design_cli
 from aie.utils.verify import assert_pass
 
 tensor_size = 4096
-tile_size = 256
+tile_size = 1024
 
 tensor_ty = np.ndarray[(tensor_size,), np.dtype[np.int32]]
 tile_ty = np.ndarray[(tile_size,), np.dtype[np.int32]]
